@@ -3,6 +3,7 @@ import os
 from authlib.integrations.flask_client import OAuth
 from flask import Flask
 
+from .community import community_bp
 from .routes import bp
 
 
@@ -14,6 +15,7 @@ def create_app(test_config=None):
         GITHUB_CLIENT_ID=os.environ.get("GITHUB_CLIENT_ID"),
         GITHUB_CLIENT_SECRET=os.environ.get("GITHUB_CLIENT_SECRET"),
         GITHUB_REDIRECT_URI=os.environ.get("GITHUB_REDIRECT_URI"),
+        DATABASE_PATH=os.environ.get("DATABASE_PATH", "devmatch.sqlite3"),
         TESTING=False,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
@@ -34,4 +36,5 @@ def create_app(test_config=None):
     )
     app.extensions["oauth"] = oauth
     app.register_blueprint(bp)
+    app.register_blueprint(community_bp)
     return app
