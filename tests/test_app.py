@@ -15,11 +15,22 @@ class DevMatchTests(unittest.TestCase):
 
     @patch("devmatch.routes.search_issues")
     def test_issue_search_returns_json(self, search_mock):
-        search_mock.return_value = [{"title": "Add docs", "url": "https://github.com/example/project/issues/1"}]
-        response = self.client.get("/api/issues?language=Python")
+        search_mock.return_value = {
+            "issues": [{"title": "Add docs", "url": "https://github.com/example/project/issues/1"}],
+            "page": 2,
+            "has_previous": True,
+            "has_next": True,
+        }
+        response = self.client.get("/api/issues?language=Python&page=2")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()["count"], 1)
-        search_mock.assert_called_once()
+        self.assertEqual(response.get_json()["page"], 2)
+        search_mock.assert_called_once_with(language="Python", topic="", limit=20, page="2")
+
+    def test_issue_search_rejects_invalid_page(self):
+        response = self.client.get("/api/issues?page=zero")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.get_json()["error"], "Page must be a positive integer.")
 
     @patch("devmatch.routes.get_repository")
     def test_repository_endpoint(self, repo_mock):

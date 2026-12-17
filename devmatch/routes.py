@@ -12,13 +12,16 @@ def index():
 @bp.get("/api/issues")
 def issues():
     try:
-        results = search_issues(
+        result = search_issues(
             language=request.args.get("language", "").strip(),
             topic=request.args.get("topic", "").strip(),
             limit=request.args.get("limit", 20),
+            page=request.args.get("page", 1),
         )
-        return jsonify({"issues": results, "count": len(results)})
-    except (GitHubAPIError, ValueError) as exc:
+        return jsonify({**result, "count": len(result["issues"])})
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except GitHubAPIError as exc:
         return jsonify({"error": str(exc)}), 502
 
 

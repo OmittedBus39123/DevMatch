@@ -27,14 +27,32 @@ def _get(path, params=None):
     return response.json()
 
 
-def search_issues(language="", topic="", limit=20):
+def _positive_int(value, name):
+    try:
+        number = int(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be a positive integer.") from exc
+    if number < 1:
+        raise ValueError(f"{name} must be a positive integer.")
+    return number
+
+
+def search_issues(language="", topic="", limit=20, page=1):
     """Return open issues labelled good first issue/help wanted."""
+    limit = min(_positive_int(limit, "Limit"), 50)
+    page = _positive_int(page, "Page")
     terms = ["is:issue", "is:open", "no:assignee", '(label:"good first issue" OR label:"help wanted")']
     if language:
         terms.append(f"language:{language}")
     if topic:
         terms.append(topic)
-    data = _get("/search/issues", {"q": " ".join(terms), "sort": "updated", "order": "desc", "per_page": min(max(int(limit), 1), 50)})
+    data = _get("/search/issues", {
+        "q": " ".join(terms),
+        "sort": "updated",
+        "order": "desc",
+        "per_page": limit,
+        "page": page,
+    })
     results = []
     for item in data.get("items", []):
         repo_url = item.get("repository_url", "")
@@ -49,7 +67,14 @@ def search_issues(language="", topic="", limit=20):
             "updated_at": item.get("updated_at", ""),
             "body": (item.get("body") or "").strip()[:500],
         })
-    return results
+    # GitHub exposes at most the first 1,000 search results.
+    available = min(data.get("total_count", len(results)), 1000)
+    return {
+        "issues": results,
+        "page": page,
+        "has_previous": page > 1,
+        "has_next": page * limit < available,
+    }
 
 
 def get_repository(full_name):

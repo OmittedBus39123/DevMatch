@@ -13,13 +13,13 @@ function readableDate(value) {
   return Number.isNaN(date.getTime()) ? 'Recently updated' : `Updated ${date.toLocaleDateString()}`;
 }
 
-searchForm.addEventListener('submit', async event => {
-  event.preventDefault();
+async function searchIssues(page = 1) {
   const button = searchForm.querySelector('button');
   button.disabled = true;
   statusBox.textContent = 'Searching public GitHub issues…';
   resultsBox.innerHTML = '';
   const params = new URLSearchParams(new FormData(searchForm));
+  params.set('page', page);
   try {
     const response = await fetch(`/api/issues?${params}`);
     const data = await response.json();
@@ -36,11 +36,33 @@ searchForm.addEventListener('submit', async event => {
         <div class="tags">${issue.labels.map(label => `<span class="tag">${escapeHTML(label)}</span>`).join('')}</div>
         ${issue.body ? `<p>${escapeHTML(issue.body)}${issue.body.length >= 500 ? '…' : ''}</p>` : ''}
       </article>`).join('');
+    const pagination = document.createElement('nav');
+    pagination.className = 'pagination';
+    pagination.setAttribute('aria-label', 'Issue result pages');
+    const previous = document.createElement('button');
+    previous.type = 'button';
+    previous.textContent = '← Previous';
+    previous.disabled = !data.has_previous;
+    previous.addEventListener('click', () => searchIssues(data.page - 1));
+    const pageLabel = document.createElement('span');
+    pageLabel.textContent = `Page ${data.page}`;
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.textContent = 'Next →';
+    next.disabled = !data.has_next;
+    next.addEventListener('click', () => searchIssues(data.page + 1));
+    pagination.append(previous, pageLabel, next);
+    resultsBox.append(pagination);
   } catch (error) {
     statusBox.textContent = error.message;
   } finally {
     button.disabled = false;
   }
+}
+
+searchForm.addEventListener('submit', event => {
+  event.preventDefault();
+  searchIssues();
 });
 
 repoForm.addEventListener('submit', async event => {
