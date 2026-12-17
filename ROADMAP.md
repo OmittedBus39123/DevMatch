@@ -1,21 +1,45 @@
-# Roadmap
+# DevMatch Roadmap
 
-This roadmap describes possible future work. These items are not commitments and should not be represented as completed features.
+DevMatch is evolving from an issue finder into a community platform for developers at every experience level. This roadmap is directional; checked items are implemented, and unchecked items are planned.
 
-## Current version
-
-- [x] Search public GitHub issues with `good first issue` and `help wanted` labels.
+## Foundation
+- [x] Discover public GitHub issues labelled `good first issue` or `help wanted`.
 - [x] Filter by programming language and keyword.
-- [x] Show a concise issue summary and useful metadata.
-- [x] Inspect basic public repository information.
-- [x] Add route tests and contributor documentation.
+- [x] Paginate issue search results.
+- [x] Show loading feedback and accessible status announcements.
+- [x] Rank the current result page with transparent, explainable relevance signals.
+- [x] Save and remove bookmarked issues in the current browser.
+- [x] Explore public repository metadata.
+- [ ] Add automated browser tests and continuous integration.
 
-## Potential next steps
+## Accounts and identity
+- [ ] Add secure account registration, login, logout, and password reset.
+- [ ] Add optional GitHub OAuth for verified GitHub identity.
+- [ ] Create public contributor profiles with skills, interests, and contribution links.
+- [ ] Sync saved issues across devices for signed-in users.
 
-- [ ] Add pagination and more advanced search filters.
-- [ ] Add project collections and bookmarks stored locally in the browser.
-- [ ] Improve relevance ranking with transparent, explainable signals.
-- [ ] Add tests for GitHub API error and rate-limit handling.
-- [ ] Add optional GitHub authentication only if a feature genuinely requires it; never ask users to paste tokens into public issues.
-- [ ] Add deployment instructions and a hosted demo.
-- [ ] Gather feedback from first-time contributors and prioritize accessibility improvements.
+## Discovery and contribution tools
+- [ ] Add personalized matching based on profile skills, languages, topics, and experience preferences.
+- [ ] Add issue difficulty and project health signals with clear explanations.
+- [ ] Add an optional AI contribution assistant for issue summaries and contribution checklists.
+- [ ] Let users follow repositories and maintain project collections.
+
+## Community
+- [ ] Add project discussions with moderation, reporting, and community guidelines.
+- [ ] Add contributor achievements and transparent contribution milestones.
+- [ ] Add opt-in leaderboards that reward helpful participation rather than raw activity alone.
+- [ ] Add project and community analytics with privacy-conscious aggregation.
+
+## Public launch
+- [ ] Add a production database and schema migrations.
+- [ ] Configure security headers, CSRF protection, rate limiting, and account protections.
+- [ ] Add production WSGI deployment configuration and health checks.
+- [ ] Deploy a public demo with secrets stored only in the hosting provider's environment.
+- [ ] Publish support, privacy, and community moderation policies.
+
+## Product principles
+1. Make contribution opportunities understandable, not just searchable.
+2. Explain why an issue is recommended; never present a score as a guarantee of fit.
+3. Protect users' credentials and personal data.
+4. Keep community features welcoming, accessible, and well moderated.
+5. Build in public and invite contributors to help shape priorities.
