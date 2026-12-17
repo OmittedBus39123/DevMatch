@@ -4,6 +4,8 @@
 
 DevMatch is an open-source discovery tool for people who want to make their first contribution. It searches public GitHub issues labelled \`good first issue\` or \`help wanted\`, supports language and topic filters, and provides a quick overview of public repositories.
 
+![DevMatch search interface](docs/images/devmatch-home.png)
+
 ## Features
 
 - Search open, unassigned issues tagged \`good first issue\` or \`help wanted\`.
