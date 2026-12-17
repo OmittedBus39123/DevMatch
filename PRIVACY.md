@@ -25,3 +25,9 @@ SQLite is suitable for local development and a single-instance prototype. If the
 ## Contact and changes
 
 This is an early project note and may change as the application evolves. It is not a substitute for a jurisdiction-specific legal review or a complete privacy policy.
+
+## Community activity and optional assistance
+
+Discussion replies and approved project links are public. DevMatch stores likes, developer follows, pending project submissions, in-app alerts and the last AI request time per user. Moderators can read reports and review pending submissions. Clearing notifications removes them from the account. GitHub statistics use public GitHub data.
+
+Local checklists and profile matching run in the browser. If the operator enables OpenAI, a signed-in user can explicitly send an issue title and up to 500 characters of its description for guidance. The server requests no response storage (`store: false`). Provider abuse-monitoring retention may still apply. Avoid sending sensitive information.

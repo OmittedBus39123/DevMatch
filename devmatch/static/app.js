@@ -89,7 +89,13 @@ function matchIssue(issue) {
   const labels = (issue.labels || []).join(' ').toLowerCase();
   const repository = (issue.repository || '').toLowerCase();
   let score = 35;
+  const words = [title, body, labels, repository].join(' ').toLowerCase();
+  const matches = preferences.filter(term => words.includes(term));
   const reasons = [];
+  if (matches.length) {
+    score += Math.min(30, matches.length * 15);
+    reasons.push('Profile: ' + matches.join(', '));
+  }
 
   if (language) {
     const haystack = [title, body, labels, repository].join(' ');
@@ -113,7 +119,7 @@ function matchIssue(issue) {
     reasons.push('Marked beginner-friendly');
   }
   if (labels.includes('help wanted')) score += 3;
-  return { score: Math.min(99, score), reason: reasons[0] || 'Matches open-source discovery filters' };
+  return { score: Math.min(99, score), reason: reasons.join(' · ') || 'Matches open-source discovery filters' };
 }
 
 function sortedIssues(issues) {
@@ -139,6 +145,7 @@ function issueCard(issue, showMatch = true) {
       <div class="meta"><span>${Number(issue.comments || 0)} comments</span><span>${readableDate(issue.updated_at)}</span></div>
       <div class="tags">${(issue.labels || []).map(label => `<span class="tag">${escapeHTML(label)}</span>`).join('')}</div>
       ${issue.body ? `<p class="issue-description">${escapeHTML(issue.body)}${issue.body.length >= 500 ? '…' : ''}</p>` : ''}
+      ${checklist(issue)}
       ${showMatch ? `<div class="match-row"><span class="match-meter"><span style="width:${match.score}%"></span></span><span class="match-label">${match.score}% match</span><span class="match-reason">${escapeHTML(match.reason)}</span></div>` : ''}
     </article>`;
 }
@@ -158,6 +165,7 @@ function renderIssues(issues) {
   resultsBox.classList.remove('is-loading');
   resultsBox.innerHTML = sorted.map(issue => issueCard(issue)).join('');
   bindSaveButtons(resultsBox);
+  bindGuides(resultsBox, sorted);
 }
 
 function renderSavedIssues() {
@@ -169,6 +177,7 @@ function renderSavedIssues() {
   }
   savedResults.innerHTML = saved.map(issue => issueCard(issue, false)).join('');
   bindSaveButtons(savedResults);
+  bindGuides(savedResults, saved);
 }
 
 function setSearchLoading(loading) {
@@ -250,6 +259,11 @@ repoForm.addEventListener('submit', async event => {
     const repo = await response.json();
     if (!response.ok) throw new Error(repo.error || 'Could not load repository.');
     repoResult.innerHTML = `<article class="repo-card"><h3><a href="${escapeHTML(repo.url)}" target="_blank" rel="noreferrer">${escapeHTML(repo.name)}</a></h3><p>${escapeHTML(repo.description)}</p><div class="stats"><span>★ ${Number(repo.stars).toLocaleString()} stars</span><span>${escapeHTML(repo.language)}</span><span>${repo.open_issues} open issues</span><span>${escapeHTML(repo.license)}</span></div></article>`;
+    if (repo.signals) {
+      const health = document.createElement('p');
+      health.textContent = 'Project health ' + repo.health + '/100 · 25 points each · ' + (repo.signals.join(' · ') || 'No signals');
+      repoResult.append(health);
+    }
     if (accountSaved !== null) addFollow(repo.name);
   } catch (error) {
     repoResult.textContent = error.message;
@@ -284,7 +298,8 @@ async function achievements() {
 }
 
 async function posts() {
-  const {discussions} = await api('/discussions');
+  const [{discussions}, network, metrics] = await Promise.all([api('/discussions'), api('/network'), api('/analytics')]);
+  renderNetwork(network, metrics);
   const list = document.querySelector('#discussion-list');
   list.replaceChildren();
   discussionStatus.textContent = discussions.length ? 'Latest discussions' : 'No discussions yet.';
@@ -307,6 +322,7 @@ async function posts() {
       };
       article.append(report);
     }
+    threadControls(article, post, network);
     list.append(article);
   }
 }
@@ -336,7 +352,7 @@ profile.onsubmit = async event => {
   event.preventDefault();
   const status = document.querySelector('#profile-status');
   try {
-    await api('/profile', 'PUT', Object.fromEntries(new FormData(profile)));
+    personalize(await api('/profile', 'PUT', Object.fromEntries(new FormData(profile))));
     status.textContent = 'Public profile saved.';
   } catch (error) { status.textContent = error.message; }
 };
@@ -358,12 +374,15 @@ async function init() {
     accountSaved = [];
     const session = await api('/session');
     csrf = session.csrf_token;
+    viewer = session.user.login;
     const {bookmarks} = await api('/bookmarks');
     accountSaved = bookmarks.map(row => ({
       ...row.issue, id:row.issue_id, url:row.issue_url, title:row.title, repository:row.repository
     }));
     discussion.hidden = false;
-    api('/profile').then(data => {
+    await api('/profile').then(data => {
+      personalize(data);
+      developerStats(document.querySelector('#developer-stats'), data.username);
       for (const field of profile.elements) {
         if (field.name) field.value = data[field.name] || '';
       }
@@ -373,7 +392,7 @@ async function init() {
     achievements().catch(showError);
   }
   renderSavedIssues();
-  posts().catch(showError);
+  await posts().catch(showError);
   loadIssues();
 }
 
