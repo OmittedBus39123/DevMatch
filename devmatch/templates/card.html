@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>@{{ profile.username }} · DevMatch</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="{{ url_for('static',filename='styles.css') }}">
+</head>
+<body>
+  <main class="dashboard public-card">
+    <section class="panel">
+      <p class="eyebrow">DEVMATCH · CONTRIBUTOR</p>
+      <h1>{{ profile.display_name or profile.username }}</h1>
+      <a href="https://github.com/{{ profile.username }}">@{{ profile.username }} on GitHub</a>
+      <p>{{ profile.bio }}</p>
+      {% for label, value in [('Skills', profile.skills), ('Interests', profile.interests)] %}
+      {% if value %}<h2>{{ label }}</h2><p>{{ value }}</p>{% endif %}
+      {% endfor %}
+      <a class="cta" href="/">Explore open issues</a>
+    </section>
+  </main>
+</body></html>

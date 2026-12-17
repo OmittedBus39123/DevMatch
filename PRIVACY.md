@@ -31,3 +31,9 @@ This is an early project note and may change as the application evolves. It is n
 Discussion replies and approved project links are public. DevMatch stores likes, developer follows, pending project submissions, in-app alerts and the last AI request time per user. Moderators can read reports and review pending submissions. Clearing notifications removes them from the account. GitHub statistics use public GitHub data.
 
 Local checklists and profile matching run in the browser. If the operator enables OpenAI, a signed-in user can explicitly send an issue title and up to 500 characters of its description for guidance. The server requests no response storage (`store: false`). Provider abuse-monitoring retention may still apply. Avoid sending sensitive information.
+
+## Discovery and audience counts
+
+Remembering search filters is optional and stores them on this device until you uncheck the option or clear site data. Searches are sent to GitHub through DevMatch. Weekly picks run in the browser without email collection. A public profile URL shows the contributor's GitHub name, display name, bio, skills and interests.
+
+DevMatch shows 30 days of public aggregate counts by UTC day, launch channel and action. This analytics table contains no IP address, account identifier, search text or referring URL. The browser uses session storage to count visits, manual searches, issue opens, saves, demo starts and feedback clicks once per tab. These are approximate counts. DevMatch skips tracking when Do Not Track or Global Privacy Control is enabled. Old totals are removed on the next recorded action. Hosting providers may keep separate request logs. Feedback opens a public GitHub issue draft. Do not include secrets or personal details.

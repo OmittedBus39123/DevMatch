@@ -16,7 +16,12 @@ def create_app(test_config=None):
         or (None if is_production else secrets.token_hex(32)),
         GITHUB_CLIENT_ID=os.environ.get("GITHUB_CLIENT_ID"),
         GITHUB_CLIENT_SECRET=os.environ.get("GITHUB_CLIENT_SECRET"),
-        GITHUB_REDIRECT_URI=os.environ.get("GITHUB_REDIRECT_URI"),
+        GITHUB_REDIRECT_URI=os.environ.get("GITHUB_REDIRECT_URI")
+        or (
+            os.environ["RENDER_EXTERNAL_URL"].rstrip("/") + "/auth/github/callback"
+            if os.getenv("RENDER_EXTERNAL_URL")
+            else None
+        ),
         DATABASE_PATH=os.environ.get("DATABASE_PATH", "devmatch.sqlite3"),
         DATABASE_URL=os.getenv("DATABASE_URL"),
         MODERATOR_IDS=os.getenv("MODERATOR_IDS", ""),

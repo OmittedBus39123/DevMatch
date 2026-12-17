@@ -44,6 +44,17 @@ with sync_playwright() as p:
     t.goto(url)
     save = t.locator("#results .save-button").first
     save.wait_for()
+    t.click("#tour")
+    for _ in range(3):
+        t.click("#advance")
+    save.wait_for()
+    t.click("#weekly summary")
+    t.wait_for_selector("#picks-week a")
+    t.check("#remember")
+    t.reload()
+    save.wait_for()
+    assert "good first issue" in t.input_value("[name=topic] >> nth=0")
+    t.uncheck("#remember")
     t.locator("#results summary").first.click()
     t.get_by_text("Reproduce the bug", exact=False).first.wait_for()
     save.click()

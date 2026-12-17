@@ -1,8 +1,10 @@
 import hmac
 import secrets
+from datetime import datetime, timedelta, timezone
 
 from flask import (
     Blueprint,
+    abort,
     current_app,
     jsonify,
     make_response,
@@ -13,6 +15,7 @@ from flask import (
     url_for,
 )
 
+from .database import database
 from .github_api import GitHubAPIError, get_repository, search_issues
 
 bp = Blueprint("main", __name__)
@@ -130,4 +133,71 @@ def robots():
         "User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /auth/\nDisallow: /login\n",
         200,
         {"Content-Type": "text/plain"},
+    )
+
+
+@bp.get("/u/<username>")
+def public_card(username):
+    with database() as db:
+        profile = db.execute(
+            """SELECT username,display_name,bio,skills,interests FROM users
+            WHERE lower(username)=lower(?)""",
+            (username,),
+        ).fetchone()
+    if not profile:
+        abort(404)
+    return render_template("card.html", profile=profile)
+
+
+@bp.post("/api/audience")
+def audience_event():
+    token = request.headers.get("X-Visit-Token", "")
+    if (
+        not token
+        or not token.isascii()
+        or not hmac.compare_digest(token, session.get("_logout_csrf", ""))
+    ):
+        abort(403)
+    if request.headers.get("DNT") == "1" or request.headers.get("Sec-GPC") == "1":
+        return "", 204
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or data.get("event") not in (
+        "visit",
+        "search",
+        "open",
+        "save",
+        "demo",
+        "feedback",
+    ):
+        abort(400)
+    channel = data.get("channel")
+    if channel not in ("sideproject", "opensource", "dev", "hn", "producthunt", "github"):
+        channel = "other"
+    today = datetime.now(timezone.utc).date()
+    with database() as db:
+        db.execute(
+            """INSERT INTO audience(day,channel,event) VALUES(?,?,?)
+        ON CONFLICT(day,channel,event) DO UPDATE SET hits=audience.hits+1""",
+            (today.isoformat(), channel, data["event"]),
+        )
+        db.execute(
+            "DELETE FROM audience WHERE day < ?", ((today - timedelta(days=29)).isoformat(),)
+        )
+    return "", 204
+
+
+@bp.get("/api/audience")
+def audience():
+    cutoff = (datetime.now(timezone.utc).date() - timedelta(days=29)).isoformat()
+    with database() as db:
+        rows = db.execute(
+            """SELECT channel,event,sum(hits) AS total FROM audience
+            WHERE day>=? GROUP BY channel,event ORDER BY channel,event""",
+            (cutoff,),
+        ).fetchall()
+    return jsonify(
+        [
+            {"channel": row["channel"], "event": row["event"], "total": int(row["total"])}
+            for row in rows
+        ]
     )

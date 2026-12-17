@@ -15,6 +15,22 @@ class DevMatchTests(unittest.TestCase):
         self.assertIn(b"DevMatch", response.data)
         self.assertIn(b"pagination", response.data)
 
+    def test_render_login_redirect(self):
+        from urllib.parse import parse_qs, urlsplit
+
+        with patch.dict(
+            "os.environ",
+            {"RENDER_EXTERNAL_URL": "https://example.onrender.com", "GITHUB_REDIRECT_URI": ""},
+        ):
+            app = create_app(
+                {"TESTING": True, "GITHUB_CLIENT_ID": "test", "GITHUB_CLIENT_SECRET": "test"}
+            )
+            response = app.test_client().get("/login")
+            self.assertEqual(
+                parse_qs(urlsplit(response.location).query)["redirect_uri"],
+                ["https://example.onrender.com/auth/github/callback"],
+            )
+
     def test_github_login_explains_missing_oauth_configuration(self):
         response = self.client.get("/login")
         self.assertEqual(response.status_code, 503)
@@ -42,7 +58,10 @@ class DevMatchTests(unittest.TestCase):
     def test_issue_search_returns_paginated_json(self, search_mock):
         search_mock.return_value = {
             "issues": [{"title": "Add docs", "url": "https://github.com/example/project/issues/1"}],
-            "count": 21, "page": 2, "per_page": 20, "has_more": False,
+            "count": 21,
+            "page": 2,
+            "per_page": 20,
+            "has_more": False,
         }
         response = self.client.get("/api/issues?language=Python&page=2")
         self.assertEqual(response.status_code, 200)
