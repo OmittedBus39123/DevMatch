@@ -15,6 +15,11 @@ class DevMatchTests(unittest.TestCase):
         self.assertIn(b"DevMatch", response.data)
         self.assertIn(b"pagination", response.data)
 
+    def test_health_endpoint(self):
+        response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json(), {"status": "ok"})
+
     @patch("devmatch.routes.search_issues")
     def test_issue_search_returns_paginated_json(self, search_mock):
         search_mock.return_value = {
