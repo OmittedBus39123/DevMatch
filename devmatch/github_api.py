@@ -63,7 +63,7 @@ def search_issues(language="", topic="", limit=20, page=1):
         "count": total_count,
         "page": page,
         "per_page": limit,
-        "has_more": page * limit < total_count and len(results) == limit,
+        "has_more": page * limit < total_count,
     }
 
 
