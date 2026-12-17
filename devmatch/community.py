@@ -76,6 +76,7 @@ def _db():
     """)
     try:
         yield connection
+        connection.commit()
     finally:
         connection.close()
 
