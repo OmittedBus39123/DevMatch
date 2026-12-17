@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import patch
+
 from devmatch import create_app
 
 
@@ -12,14 +13,28 @@ class DevMatchTests(unittest.TestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"DevMatch", response.data)
+        self.assertIn(b"pagination", response.data)
 
     @patch("devmatch.routes.search_issues")
-    def test_issue_search_returns_json(self, search_mock):
-        search_mock.return_value = [{"title": "Add docs", "url": "https://github.com/example/project/issues/1"}]
-        response = self.client.get("/api/issues?language=Python")
+    def test_issue_search_returns_paginated_json(self, search_mock):
+        search_mock.return_value = {
+            "issues": [{"title": "Add docs", "url": "https://github.com/example/project/issues/1"}],
+            "count": 21, "page": 2, "per_page": 20, "has_more": False,
+        }
+        response = self.client.get("/api/issues?language=Python&page=2")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json()["count"], 1)
-        search_mock.assert_called_once()
+        self.assertEqual(response.get_json()["count"], 21)
+        self.assertEqual(response.get_json()["page"], 2)
+        search_mock.assert_called_once_with(language="Python", topic="", limit=20, page=2)
+
+    def test_issue_search_rejects_invalid_page(self):
+        response = self.client.get("/api/issues?page=0")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Page must", response.get_json()["error"])
+
+    def test_issue_search_rejects_invalid_limit(self):
+        response = self.client.get("/api/issues?limit=100")
+        self.assertEqual(response.status_code, 400)
 
     @patch("devmatch.routes.get_repository")
     def test_repository_endpoint(self, repo_mock):
