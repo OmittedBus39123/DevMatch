@@ -79,6 +79,31 @@
           <p class="subtext">Keep interesting opportunities close. Saved issues stay in this browser for now.</p>
           <div id="saved-results" class="saved-results"><div class="empty-state"><span>☆</span><strong>Your shortlist starts here</strong><p>Save an issue from Discover and it will appear here.</p></div></div>
         </section>
+
+        <section id="profile" class="panel" aria-labelledby="profile-title">
+          <div class="section-heading"><div><p class="eyebrow">YOUR DEVELOPER IDENTITY</p><h2 id="profile-title">Contributor profile</h2></div></div>
+          <p class="subtext" id="profile-status">Sign in with GitHub to create a public profile and save your skills and interests.</p>
+          <form id="profile-form" class="community-form" hidden>
+            <label>Display name<input name="display_name" maxlength="60" placeholder="How should the community know you?"></label>
+            <label>Short bio<textarea name="bio" maxlength="280" rows="3" placeholder="What do you enjoy building?"></textarea></label>
+            <label>Skills<input name="skills" maxlength="400" placeholder="Python, React, documentation…"></label>
+            <label>Interests<input name="interests" maxlength="400" placeholder="Accessibility, education, climate…"></label>
+            <button type="submit">Save profile</button>
+          </form>
+          <div id="achievement-list" class="achievement-list"></div>
+        </section>
+
+        <section id="community" class="panel" aria-labelledby="discussions-title">
+          <div class="section-heading"><div><p class="eyebrow">LEARN AND BUILD TOGETHER</p><h2 id="discussions-title">Community discussions</h2></div></div>
+          <form id="discussion-form" class="community-form" hidden>
+            <label>Discussion title<input name="title" maxlength="120" required placeholder="What would you like to discuss?"></label>
+            <label>Topic<select name="topic"><option>General</option><option>Help wanted</option><option>Project ideas</option><option>Show and tell</option></select></label>
+            <label>Your post<textarea name="body" rows="4" maxlength="5000" required placeholder="Share a question, idea, or useful insight…"></textarea></label>
+            <button type="submit">Start discussion</button>
+          </form>
+          <p class="subtext" id="discussion-status">Public discussions from the DevMatch community.</p>
+          <div id="discussion-list" class="discussion-list"></div>
+        </section>
       </div>
 
       <aside class="side-column">
