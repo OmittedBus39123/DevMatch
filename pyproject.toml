@@ -1,0 +1,9 @@
+[project]
+name = "devmatch"
+version = "0.1.0"
+description = "Discover beginner-friendly open-source issues on GitHub."
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+
+[tool.ruff]
+line-length = 100
