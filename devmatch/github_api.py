@@ -27,14 +27,22 @@ def _get(path, params=None):
     return response.json()
 
 
-def search_issues(language="", topic="", limit=20):
-    """Return open issues labelled good first issue/help wanted."""
+def search_issues(language="", topic="", limit=20, page=1):
+    """Return one page of open, unassigned beginner-friendly issues and paging metadata."""
     terms = ["is:issue", "is:open", "no:assignee", '(label:"good first issue" OR label:"help wanted")']
     if language:
         terms.append(f"language:{language}")
     if topic:
         terms.append(topic)
-    data = _get("/search/issues", {"q": " ".join(terms), "sort": "updated", "order": "desc", "per_page": min(max(int(limit), 1), 50)})
+    limit = min(max(int(limit), 1), 50)
+    page = max(int(page), 1)
+    data = _get("/search/issues", {
+        "q": " ".join(terms),
+        "sort": "updated",
+        "order": "desc",
+        "per_page": limit,
+        "page": page,
+    })
     results = []
     for item in data.get("items", []):
         repo_url = item.get("repository_url", "")
@@ -49,7 +57,14 @@ def search_issues(language="", topic="", limit=20):
             "updated_at": item.get("updated_at", ""),
             "body": (item.get("body") or "").strip()[:500],
         })
-    return results
+    total_count = int(data.get("total_count", len(results)))
+    return {
+        "issues": results,
+        "count": total_count,
+        "page": page,
+        "per_page": limit,
+        "has_more": page * limit < total_count and len(results) == limit,
+    }
 
 
 def get_repository(full_name):
