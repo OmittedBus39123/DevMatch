@@ -136,3 +136,31 @@ footer span{color:#9ce7c4;font-weight:800}
 .discussion-meta{font-size:9px;color:#8ee3bc}
 .discussion-item h3{font-size:13px;margin:8px 0;color:#edf2fa}
 .discussion-item p{font-size:11px;line-height:1.65;color:#9baac0;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.brand-mark{font:bold 14px monospace;letter-spacing:-2px;padding-right:2px}
+.dashboard{padding-top:26px}
+.welcome-row{background:linear-gradient(90deg,#0c1728 39%,transparent 76%),url(ridge.png) right center/auto 100% no-repeat,#0c1728;image-rendering:pixelated;padding:40px 32px;border-radius:16px;border:1px solid #25364b;margin-bottom:16px}
+h1{font-size:clamp(32px,4vw,46px);letter-spacing:-2px}
+.stats-grid{margin-bottom:16px}
+.stat-card{min-height:90px;grid-template-columns:1fr auto;align-items:center;gap:2px}
+.stat-card strong{grid-column:2;grid-row:1/3;color:#91e8bf}
+.stat-label{font-weight:650;font-size:13px;color:#dce5ee}
+.stat-note,.subtext,.nav-link,label,.discussion-item p,.tag{font-size:12px}
+.quick{display:flex;align-items:center;flex-wrap:wrap;gap:7px;color:#9baac0;font-size:12px;margin-top:16px}
+.quick button{background:#1b293e;border:1px solid #31435c;color:#cad9ec;font-size:11px;padding:5px 10px;border-radius:16px;height:auto}
+.quick button:hover,.quick button:focus-visible{color:#91e8bf;border-color:currentColor}
+section[id]{scroll-margin-top:124px}
+.issue-card,.discussion-item{overflow-wrap:anywhere;min-width:0}
+.issue-description{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:980px){
+.stat-card{display:flex;flex-direction:column;align-items:start;justify-content:space-between}
+.stat-note{display:none}
+.welcome-row{background-image:linear-gradient(90deg,#0c1728 20%,#0c1728bb 53%,transparent),url(ridge.png)}
+}
+@media(max-width:650px){
+.welcome-row{padding:20px 18px 118px;background-image:linear-gradient(#0c1728 44%,transparent 80%),url(ridge.png);background-size:cover,auto 135px;background-position:center, right bottom}
+.stat-label{font-size:11px}
+.stat-card{min-height:78px}
+.nav-link{white-space:nowrap}
+.live-pill{display:none}
+}

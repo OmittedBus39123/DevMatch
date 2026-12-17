@@ -10,13 +10,16 @@ const sortOrder = document.querySelector('#sort-order');
 const STORAGE_KEY = 'devmatch.savedIssues.v1';
 let latestIssues = [];
 let currentPage = 1;
-let currentSearch = { language: '', topic: '' };\nlet communitySession = { signedIn: false, csrfToken: '' };
+let currentSearch = { language: "", topic: "" };
+let accountSaved = null;
+let csrf;
 
 function escapeHTML(value = '') {
   return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 }
 
 function readSavedIssues() {
+  if (accountSaved !== null) return accountSaved;
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     return Array.isArray(parsed) ? parsed.filter(item => item && item.id && item.url) : [];
@@ -26,6 +29,12 @@ function readSavedIssues() {
 }
 
 function writeSavedIssues(items) {
+  if (accountSaved !== null) {
+    accountSaved = items;
+    renderSavedIssues();
+    renderIssues(latestIssues);
+    return;
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     renderSavedIssues();
@@ -43,12 +52,19 @@ function isSaved(issue) {
   return readSavedIssues().some(saved => saved.id === issueId(issue));
 }
 
-function toggleSaved(issue) {
+async function toggleSaved(issue) {
   const saved = readSavedIssues();
   const id = issueId(issue);
   const next = saved.some(item => item.id === id)
     ? saved.filter(item => item.id !== id)
     : [{ ...issue, id }, ...saved];
+  if (accountSaved !== null) {
+    try {
+      if (isSaved(issue)) await api("/bookmarks/" + encodeURIComponent(id), "DELETE");
+      else await api("/bookmarks", "POST", {issue_id:id, issue_url:issue.url, title:issue.title, repository:issue.repository, issue});
+    } catch (error) { alert(error.message); return; }
+    achievements().catch(showError);
+  }
   writeSavedIssues(next);
 }
 
@@ -179,6 +195,8 @@ function renderPagination(data) {
 }
 
 async function loadIssues(page = 1) {
+  if (searchForm.querySelector("button").disabled) return;
+  latestIssues = [];
   currentPage = page;
   currentSearch = {
     language: searchForm.elements.language.value.trim(),
@@ -231,7 +249,8 @@ repoForm.addEventListener('submit', async event => {
     const response = await fetch('/api/repository?name=' + encodeURIComponent(name));
     const repo = await response.json();
     if (!response.ok) throw new Error(repo.error || 'Could not load repository.');
-    repoResult.innerHTML = `<article class="repo-card"><h3><a href="${escapeHTML(repo.url)}" target="_blank" rel="noreferrer">${escapeHTML(repo.name)} ↗</a></h3><p>${escapeHTML(repo.description)}</p><div class="stats"><span>★ ${Number(repo.stars).toLocaleString()} stars</span><span>${escapeHTML(repo.language)}</span><span>${repo.open_issues} open issues</span><span>${escapeHTML(repo.license)}</span></div></article>`;
+    repoResult.innerHTML = `<article class="repo-card"><h3><a href="${escapeHTML(repo.url)}" target="_blank" rel="noreferrer">${escapeHTML(repo.name)}</a></h3><p>${escapeHTML(repo.description)}</p><div class="stats"><span>★ ${Number(repo.stars).toLocaleString()} stars</span><span>${escapeHTML(repo.language)}</span><span>${repo.open_issues} open issues</span><span>${escapeHTML(repo.license)}</span></div></article>`;
+    if (accountSaved !== null) addFollow(repo.name);
   } catch (error) {
     repoResult.textContent = error.message;
   } finally {
@@ -239,4 +258,136 @@ repoForm.addEventListener('submit', async event => {
   }
 });
 
-renderSavedIssues();
+const profile = document.querySelector('#profile-form');
+const discussion = document.querySelector('#discussion-form');
+const discussionStatus = document.querySelector('#discussion-status');
+
+async function api(path, method = 'GET', body) {
+  const response = await fetch('/api/community' + path, {
+    method, headers: {'Content-Type':'application/json', 'X-CSRF-Token': csrf || ''},
+    body: JSON.stringify(body)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Could not update your account.');
+  return data;
+}
+
+function showError(error) {
+  discussionStatus.textContent = error.message;
+}
+
+async function achievements() {
+  const data = await api('/achievements');
+  document.querySelector('#achievement-list').innerHTML = '<h3>Achievements</h3>' +
+    data.achievements.map(a => `<div class="achievement-item"><div><strong>${escapeHTML(a.name)}</strong>
+    <p>${escapeHTML(a.description)}</p></div><span>${a.progress} / ${a.target}</span></div>`).join('');
+}
+
+async function posts() {
+  const {discussions} = await api('/discussions');
+  const list = document.querySelector('#discussion-list');
+  list.replaceChildren();
+  discussionStatus.textContent = discussions.length ? 'Latest discussions' : 'No discussions yet.';
+  for (const post of discussions) {
+    const article = document.createElement('article');
+    article.className = 'discussion-item';
+    article.innerHTML = `<span class="discussion-meta">@${escapeHTML(post.username)} · ${escapeHTML(post.topic)}</span>
+      <h3>${escapeHTML(post.title)}</h3><p>${escapeHTML(post.body)}</p>`;
+    if (accountSaved !== null) {
+      const report = document.createElement('button');
+      report.textContent = 'Report';
+      report.onclick = async () => {
+        const reason = prompt('Why are you reporting this discussion?');
+        if (!reason) return;
+        try {
+          await api('/discussions/' + post.id + '/report', 'POST', {reason});
+          report.textContent = 'Reported';
+          report.disabled = true;
+        } catch (error) { alert(error.message); }
+      };
+      article.append(report);
+    }
+    list.append(article);
+  }
+}
+
+function addFollow(repository) {
+  const button = document.createElement('button');
+  repoResult.append(button);
+  api('/follows').then(({repositories}) => {
+    let following = repositories.some(row => row.repository === repository);
+    const update = () => button.textContent = following ? 'Unfollow' : 'Follow';
+    update();
+    button.onclick = async () => {
+      button.disabled = true;
+      try {
+        if (following) await api('/follows/' + repository, 'DELETE');
+        else await api('/follows', 'POST', {repository});
+        following = !following;
+        update();
+        await achievements();
+      } catch (error) { alert(error.message); }
+      finally { button.disabled = false; }
+    };
+  }).catch(error => button.replaceWith(error.message));
+}
+
+profile.onsubmit = async event => {
+  event.preventDefault();
+  const status = document.querySelector('#profile-status');
+  try {
+    await api('/profile', 'PUT', Object.fromEntries(new FormData(profile)));
+    status.textContent = 'Public profile saved.';
+  } catch (error) { status.textContent = error.message; }
+};
+
+discussion.onsubmit = async event => {
+  event.preventDefault();
+  const submit = discussion.querySelector('button');
+  submit.disabled = true;
+  try {
+    await api('/discussions', 'POST', Object.fromEntries(new FormData(discussion)));
+    discussion.reset();
+    await Promise.all([posts(), achievements()]);
+  } catch (error) { showError(error); }
+  finally { submit.disabled = false; }
+};
+
+async function init() {
+  if (document.querySelector('.logout-form')) {
+    accountSaved = [];
+    const session = await api('/session');
+    csrf = session.csrf_token;
+    const {bookmarks} = await api('/bookmarks');
+    accountSaved = bookmarks.map(row => ({
+      ...row.issue, id:row.issue_id, url:row.issue_url, title:row.title, repository:row.repository
+    }));
+    discussion.hidden = false;
+    api('/profile').then(data => {
+      for (const field of profile.elements) {
+        if (field.name) field.value = data[field.name] || '';
+      }
+      profile.hidden = false;
+      document.querySelector('#profile-status').textContent = 'These details are public.';
+    }).catch(showError);
+    achievements().catch(showError);
+  }
+  renderSavedIssues();
+  posts().catch(showError);
+  loadIssues();
+}
+
+document.querySelectorAll('.quick button').forEach(button => {
+  button.onclick = () => {
+    if (searchForm.querySelector('button').disabled) return;
+    searchForm.elements.language.value = button.textContent;
+    searchForm.requestSubmit();
+  };
+});
+function highlightNav() {
+  document.querySelectorAll('.nav-link').forEach(link =>
+    link.classList.toggle('active', link.hash === (location.hash || '#discover')));
+}
+window.addEventListener('hashchange', highlightNav);
+highlightNav();
+init().catch(error => statusBox.textContent = error.message);

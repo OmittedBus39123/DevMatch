@@ -4,6 +4,8 @@
 
 DevMatch is an open-source developer discovery platform. Find public GitHub issues, explore projects, save opportunities to your account, follow repositories, and build a contributor profile.
 
+![DevMatch discovery dashboard](docs/dashboard.png)
+
 ## Current features
 
 - Search open, unassigned GitHub issues labelled `good first issue` or `help wanted`.
@@ -83,6 +85,12 @@ python -m unittest discover -s tests -v
 ```
 
 Tests mock GitHub API requests. Community API tests use an isolated temporary SQLite database.
+
+## Troubleshooting
+
+- **GitHub sign-in unavailable** — Set the OAuth variables in the server environment and restart the app. Check that the callback URL matches the app origin and ends in `/auth/github/callback`.
+- **Search stops returning results** — Check the displayed error. If GitHub limits requests, wait before retrying. For an empty result set, clear the topic or language.
+- **Bookmarks missing** — Guest saves stay in the original browser. Sign in with the same GitHub account to access account saves. Hosted instances need persistent SQLite storage.
 
 ## Project status
 
