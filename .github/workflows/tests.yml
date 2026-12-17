@@ -29,6 +29,7 @@ jobs:
         run: |
           node --check devmatch/static/app.js
           node --check devmatch/static/network.js
+          node --check devmatch/static/launch.js
 
       - name: Browser regression tests
         run: |

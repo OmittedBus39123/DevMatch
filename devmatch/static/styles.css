@@ -175,3 +175,23 @@ summary,#picks a,#queue a{color:#91e8bf;cursor:pointer}
 .guide p{white-space:pre-wrap}
 .side-column{position:static}
 .panel,.issue-card,.side-column,.discussion-item,.repo-form input{min-width:0}
+
+.hero-actions,.remember,.share{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px;font-size:12px}
+.cta,.secondary{display:inline-block;font-size:12px;font-weight:700;padding:11px 14px;border-radius:9px;text-decoration:none}
+.cta{background:#8ee3bc;color:#092018}
+.secondary{background:#14243a;color:#b9f4da;border:1px solid #36546b;align-self:center}
+.secondary:hover{color:#092018}
+.feedback{color:#dce7f3;text-underline-offset:4px}
+.remember{justify-content:space-between}
+.remember label{display:flex;align-items:center}
+.remember input{width:auto;accent-color:#8ee3bc}
+#weekly{padding:12px 16px;background:#0c1728;border:1px solid #264350;border-radius:10px}
+#picks-week a{display:block;font-weight:bold;color:#dce7f3}
+#picks-week p{margin:3px 0 10px}
+#demo{width:min(440px,92vw);background:#101d30;border:1px solid #396454;border-radius:18px;padding:26px;color:#eaf2ff}
+#demo::backdrop{background:#030813cc}
+#demo form{float:right}
+#example{padding:16px;background:#0a1320;color:#97eac8;border-radius:12px}
+#explain,.public-card p{font-size:14px;line-height:1.65;color:#c6d2e0}
+.public-card{max-width:680px;overflow-wrap:anywhere}
+@media(max-width:650px){.hero-actions{gap:8px}.feedback{flex-basis:100%}.welcome-row{background-size:cover,auto 124px}}

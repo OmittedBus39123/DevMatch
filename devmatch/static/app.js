@@ -65,6 +65,7 @@ async function toggleSaved(issue) {
     } catch (error) { alert(error.message); return; }
     achievements().catch(showError);
   }
+  if (next.length > saved.length) countAction("save");
   writeSavedIssues(next);
 }
 
@@ -162,6 +163,7 @@ function bindSaveButtons(container) {
 
 function renderIssues(issues) {
   const sorted = sortedIssues(issues);
+  weeklyPicks(issues);
   resultsBox.classList.remove('is-loading');
   resultsBox.innerHTML = sorted.map(issue => issueCard(issue)).join('');
   bindSaveButtons(resultsBox);
@@ -183,6 +185,8 @@ function renderSavedIssues() {
 function setSearchLoading(loading) {
   const button = searchForm.querySelector('button[type="submit"]');
   button.disabled = loading;
+  select("#begin").disabled = loading;
+  select("#advance").disabled = loading && step === 2;
   button.setAttribute('aria-busy', String(loading));
   resultsBox.classList.toggle('is-loading', loading);
   if (loading) {
@@ -206,6 +210,8 @@ function renderPagination(data) {
 async function loadIssues(page = 1) {
   if (searchForm.querySelector("button").disabled) return;
   latestIssues = [];
+  weeklyPicks([]);
+  persistFilters();
   currentPage = page;
   currentSearch = {
     language: searchForm.elements.language.value.trim(),
@@ -242,6 +248,7 @@ async function loadIssues(page = 1) {
 }
 
 searchForm.addEventListener('submit', event => {
+  countAction("search");
   event.preventDefault();
   loadIssues(1);
 });
@@ -370,6 +377,7 @@ discussion.onsubmit = async event => {
 };
 
 async function init() {
+  restoreFilters();
   if (document.querySelector('.logout-form')) {
     accountSaved = [];
     const session = await api('/session');

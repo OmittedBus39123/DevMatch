@@ -83,3 +83,32 @@ class NetworkTests(unittest.TestCase):
         self.assertEqual(self.post("guide", title="Test").json["text"], "Review the docs")
         self.assertEqual(self.post("guide", title="Test").status_code, 429)
         self.assertFalse(send.call_args.kwargs["json"]["store"])
+
+    def test_visit_totals(self):
+        self.client.get("/")
+        with self.client.session_transaction() as session:
+            token = session["_logout_csrf"]
+        headers = {"X-Visit-Token": token}
+        url = "/api/audience"
+        data = {"channel": "dev", "event": "visit"}
+        self.assertEqual(self.client.post(url, json=data).status_code, 403)
+        self.client.post(url, json=data, headers={**headers, "DNT": "1"})
+        self.assertEqual(self.client.get(url).json, [])
+        for _ in range(2):
+            self.assertEqual(self.client.post(url, json=data, headers=headers).status_code, 204)
+        self.assertEqual(self.client.get(url).json, [{**data, "total": 2}])
+        self.assertEqual(
+            self.client.post(url, json={"event": "arbitrary"}, headers=headers).status_code, 400
+        )
+
+    def test_share_card(self):
+        self.client.put(
+            "/api/community/profile",
+            headers=self.headers,
+            json={"bio": "<script>test</script>", "skills": "Rust"},
+        )
+        guest = self.app.test_client()
+        card = guest.get("/u/user1")
+        self.assertIn(b"Rust", card.data)
+        self.assertNotIn(b"<script>", card.data)
+        self.assertEqual(guest.get("/u/unknown").status_code, 404)

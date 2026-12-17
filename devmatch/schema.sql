@@ -76,3 +76,11 @@ CREATE TABLE IF NOT EXISTS guide_limits (
  author INTEGER PRIMARY KEY REFERENCES users(github_id) ON DELETE CASCADE,
  window_start TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS audience (
+    day TEXT NOT NULL,
+    channel TEXT NOT NULL,
+    event TEXT NOT NULL,
+    hits INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY(day, channel, event)
+);
