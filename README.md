@@ -38,13 +38,19 @@ python app.py
 
 Open http://127.0.0.1:5000 in your browser.
 
+## Deployment
+
+The repository includes a Render Blueprint (`render.yaml`) and a `Procfile` for running Flask with Gunicorn. To create a hosted demo, use Render's Blueprint flow to connect this repository and review the generated service settings before deploying. The blueprint generates a `SECRET_KEY` for the service; never commit real secrets to GitHub. The `/health` endpoint is available for service health checks.
+
+The current hosted demo is intentionally stateless: saved issues stay in each visitor's browser. A persistent database is required before accounts, cross-device bookmarks, profiles, or discussions can be launched.
+
 ## Run tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-The tests mock GitHub network requests, so the test suite does not need to call GitHub.
+The tests mock GitHub network requests, so the test suite does not need to call GitHub. GitHub Actions runs the unit test suite on pushes to `main` and feature branches, and on pull requests targeting `main`.
 
 ## API endpoints
 
