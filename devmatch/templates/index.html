@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find approachable open-source issues and explore GitHub projects with DevMatch.">
+  <title>DevMatch — Find your first open-source contribution</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/">Dev<span>Match</span></a><a class="github-link" href="https://github.com" target="_blank" rel="noreferrer">GitHub ↗</a></header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">YOUR OPEN-SOURCE STARTING POINT</p>
+      <h1>Find an issue.<br><span>Make an impact.</span></h1>
+      <p class="intro">Explore real GitHub issues marked for new contributors. Find a project that matches your interests and take your first step.</p>
+    </section>
+    <section class="panel" aria-labelledby="search-title">
+      <div class="section-heading"><div><p class="eyebrow">DISCOVER</p><h2 id="search-title">Find beginner-friendly issues</h2></div><span class="live-pill">Live GitHub data</span></div>
+      <form id="search-form">
+        <label>Programming language<input name="language" placeholder="e.g. Python, JavaScript"></label>
+        <label>Topic or keyword<input name="topic" placeholder="e.g. documentation, games"></label>
+        <button type="submit">Find issues <span>→</span></button>
+      </form>
+      <p class="hint">Searches public GitHub issues labelled “good first issue” or “help wanted.”</p>
+      <div id="status" class="status" role="status" aria-live="polite">Choose a language or topic, then search to get started.</div>
+      <div id="results" class="results"></div>
+    </section>
+    <section class="panel repo-panel">
+      <p class="eyebrow">GET TO KNOW A PROJECT</p><h2>Explore a repository</h2>
+      <p class="subtext">Enter a public GitHub repository to see its key details before you contribute.</p>
+      <form id="repo-form" class="repo-form"><label class="sr-only" for="repo-name">Repository</label><input id="repo-name" name="name" placeholder="owner/repository" required><button type="submit">Explore →</button></form>
+      <div id="repo-result" class="repo-result" aria-live="polite"></div>
+    </section>
+    <section class="how"><p class="eyebrow">HOW IT WORKS</p><div class="steps"><article><b>01</b><h3>Search</h3><p>Filter issues by language or topic.</p></article><article><b>02</b><h3>Explore</h3><p>Read the issue and learn about its project.</p></article><article><b>03</b><h3>Contribute</h3><p>Follow the project's guidelines and join the community.</p></article></div></section>
+  </main>
+  <footer>DevMatch is an independent learning project and is not affiliated with GitHub. Data is provided by the GitHub API.</footer>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body></html>
