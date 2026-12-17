@@ -4,6 +4,8 @@
 
 DevMatch is an open-source developer discovery platform. Find public GitHub issues, explore projects, save opportunities to your account, follow repositories, and build a contributor profile.
 
+![DevMatch discovery dashboard](docs/dashboard.png)
+
 ## Current features
 
 - Search open, unassigned GitHub issues labelled `good first issue` or `help wanted`.
@@ -42,7 +44,7 @@ Open http://127.0.0.1:5000.
 
 ## Configuration
 
-Copy `.env.example` to `.env` and configure values in your local environment (do not commit secrets):
+Use `.env.example` as a reference and export values in your shell (do not commit secrets):
 
 - `SECRET_KEY`: a long, random secret used to sign sessions.
 - `GITHUB_CLIENT_ID`: GitHub OAuth App client ID.
@@ -54,9 +56,21 @@ Create a GitHub OAuth App in your GitHub developer settings. Set its callback UR
 
 ## Database and deployment notes
 
-The community API initializes its SQLite tables automatically. For local development, the default database file is convenient. For a hosted demo, set `DATABASE_PATH` to a persistent writable disk location. A temporary or ephemeral filesystem can lose profiles, bookmarks, follows, and discussions after a restart. For a larger public launch, migrate to managed PostgreSQL, add backups, and review the security checklist in the roadmap before inviting broad public use.
+The app creates tables automatically. Set `DATABASE_URL` for PostgreSQL or use `DATABASE_PATH` for local SQLite. Switching databases does not copy existing rows. Back up existing data before changing storage.
 
-The included Render configuration is deployment scaffolding, not a live deployment. You still need to create/configure the hosting service, persistent storage or a managed database, OAuth callback, and private environment variables.
+### Free Render setup
+
+[Create a Render Blueprint](https://render.com/deploy?repo=https://github.com/OmittedBus39123/DevMatch) from the main branch. Check that both services have a free plan before approving. The Blueprint links PostgreSQL over Render’s internal network, generates a session secret and starts the app in guest mode. Free web services sleep during inactivity. [Free PostgreSQL expires after 30 days](https://render.com/docs/free). Arrange an export before expiry and avoid relying on the free database for long-term data. Check `/health` and `/api/community/analytics` after deployment.
+
+1. To enable accounts, register a GitHub OAuth App using the HTTPS service URL and its `/auth/github/callback` path. Add the three GitHub variables above in Render and redeploy. Update the URLs if you attach a custom domain.
+2. For moderation, set `MODERATOR_IDS` to comma-separated numeric GitHub IDs without spaces. By default nobody has review privileges. Moderators see the queue under Community and can approve or reject projects, dismiss reports, or permanently remove reported threads and their replies. Review posts before removal.
+3. Optional AI guidance requires `OPENAI_API_KEY` and supports `OPENAI_MODEL` (default `gpt-4.1-mini`). Leave the key unset for free local checklists. Requests can incur charges. Set provider budget limits before enabling. Signed-in users must choose to send each issue. The server allows one request per account per minute.
+
+### Discovery and community
+
+Best match boosts comma-separated profile skills and interests appearing on the current results page. Difficulty uses labels. Project health gives equal weight to recent pushes, licensing, issue tracking and archive status. These estimates do not measure code quality. GitHub streaks count consecutive UTC days through today with pushes, pull requests, reviews, issues or issue comments from up to 100 recent public events. Private work and delayed events may be missing.
+
+Discussion authors can be followed from posts. In-app notifications cover new threads from followed authors and replies to your own threads. The activity dashboard uses DevMatch totals. Project submissions stay private until approved.
 
 ## Community API
 
@@ -84,9 +98,17 @@ python -m unittest discover -s tests -v
 
 Tests mock GitHub API requests. Community API tests use an isolated temporary SQLite database.
 
+## Troubleshooting
+
+- **GitHub sign-in unavailable** — Set the OAuth variables in the server environment and restart the app. Check that the callback URL matches the app origin and ends in `/auth/github/callback`.
+- **Search stops returning results** — Check the displayed error. If GitHub limits requests, wait before retrying. For an empty result set, clear the topic or language.
+- **Bookmarks missing** — Guest saves stay in the original browser. Sign in with the same GitHub account to access account saves. Hosted instances need persistent SQLite storage.
+
 ## Project status
 
-This is an early-stage project. AI-assisted contribution guidance, personalized matching, discussion replies/reactions, moderator tools, richer analytics, account export/deletion, production PostgreSQL, and public deployment remain planned. See [ROADMAP.md](ROADMAP.md) and [COMMUNITY_GUIDELINES.md](COMMUNITY_GUIDELINES.md).
+Browser checks use Playwright with Chrome or Chromium installed. Run `PYTHONPATH=. python checks/browser.py` after installing Playwright. The test uses a temporary account database and simulated GitHub data. PostgreSQL integration tests require a fresh, disposable database in `TEST_DATABASE_URL` and run with `python -m unittest discover -s tests -p test_network.py`.
+
+See [ROADMAP.md](ROADMAP.md) and [COMMUNITY_GUIDELINES.md](COMMUNITY_GUIDELINES.md).
 
 ## Contributing
 

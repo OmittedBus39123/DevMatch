@@ -4,16 +4,20 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Discover open-source projects, find issues that fit your skills, and save your next contribution with DevMatch.">
   <meta name="theme-color" content="#0a0d16">
+  <meta property="og:title" content="DevMatch — Find your next contribution">
+  <meta property="og:description" content="Discover open GitHub issues, explore project activity and meet contributors.">
+  <meta property="og:type" content="website">
   <title>DevMatch — Find your next contribution</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="DevMatch home"><span class="brand-mark">D</span> Dev<span>Match</span></a>
+    <a class="brand" href="/" aria-label="DevMatch home"><span class="brand-mark">&lt;/&gt;</span> Dev<span>Match</span></a>
     <nav class="top-nav" aria-label="Main navigation">
       <a class="nav-link active" href="#discover">Discover</a>
       <a class="nav-link" href="#saved">Saved issues <span id="saved-nav-count" class="nav-count">0</span></a>
       <a class="nav-link" href="#community">Community</a>
+      {% if current_user %}<a class="nav-link" href="#profile">Profile</a>{% endif %}
     </nav>
     <div class="account-nav">
       {% if current_user %}
@@ -26,7 +30,7 @@
           <button class="github-link logout-button" type="submit">Sign out</button>
         </form>
       {% else %}
-        <a class="github-link signin-link" href="{{ url_for('main.login') }}">Sign in with GitHub ↗</a>
+        {% if config.GITHUB_CLIENT_ID and config.GITHUB_CLIENT_SECRET %}<a class="github-link signin-link" href="{{ url_for('main.login') }}">Sign in with GitHub</a>{% else %}<a class="github-link signin-link" href="#profile">Guest mode</a>{% endif %}
       {% endif %}
     </div>
   </header>
@@ -34,15 +38,15 @@
   <main class="dashboard">
     <aside class="welcome-row">
       <div>
-        <p class="eyebrow">THE OPEN-SOURCE DEVELOPER NETWORK</p>
+        <p class="eyebrow">OPEN SOURCE DISCOVERY</p>
         <h1>Find your next <span>contribution.</span></h1>
-        <p class="intro">Discover projects worth building with. Match issues to your interests, keep track of opportunities, and make your next contribution count.</p>
+        <p class="intro">Explore GitHub issues that match your skills and interests.</p>
       </div>
-      <div class="welcome-chip"><span class="pulse-dot"></span> Live GitHub discovery</div>
+
     </aside>
 
     <section class="stats-grid" aria-label="Your DevMatch overview">
-      <article class="stat-card"><span class="stat-label">Saved opportunities</span><strong id="saved-stat">0</strong><span class="stat-note">Stored in this browser</span></article>
+      <article class="stat-card"><span class="stat-label">Saved opportunities</span><strong id="saved-stat">0</strong><span class="stat-note">{{ "Synced to your account" if current_user else "Stored in this browser" }}</span></article>
       <article class="stat-card"><span class="stat-label">Issues on this page</span><strong id="page-stat">—</strong><span class="stat-note">From public GitHub projects</span></article>
       <article class="stat-card"><span class="stat-label">Discovery mode</span><strong class="stat-word">Smart match</strong><span class="stat-note">Transparent relevance signals</span></article>
     </section>
@@ -52,14 +56,18 @@
         <section class="panel" aria-labelledby="search-title">
           <div class="section-heading">
             <div><p class="eyebrow">EXPLORE THE ECOSYSTEM</p><h2 id="search-title">Discover opportunities</h2></div>
-            <span class="live-pill"><span class="pulse-dot"></span> Connected to GitHub</span>
+            <span class="live-pill"><span class="pulse-dot"></span> GitHub issues</span>
           </div>
           <form id="search-form" class="search-form">
             <label>Language or stack<input name="language" placeholder="Python, TypeScript, Rust…"></label>
             <label>Interests or keywords<input name="topic" placeholder="Accessibility, APIs, climate…"></label>
             <button type="submit">Find matches <span>→</span></button>
           </form>
-          <div class="search-tip"><span class="tip-icon">✦</span> Matches are ranked using your search terms, issue titles, descriptions, and labels.</div>
+          <div class="quick">Popular
+            {% for lang in ["Python", "JavaScript", "TypeScript", "Rust", "Go"] %}
+              <button type="button">{{ lang }}</button>
+            {% endfor %}
+          </div>
           <div class="results-toolbar">
             <div><span class="toolbar-title">Recommended issues</span><span id="result-summary" class="toolbar-subtitle">Start with a language or topic, or browse all issues.</span></div>
             <label class="sort-label">Sort by
@@ -76,13 +84,13 @@
             <div><p class="eyebrow">YOUR SHORTLIST</p><h2 id="saved-title">Saved issues</h2></div>
             <span id="saved-section-count" class="saved-count">0 saved</span>
           </div>
-          <p class="subtext">Keep interesting opportunities close. Saved issues stay in this browser for now.</p>
+          <p class="subtext">Keep interesting opportunities close. {{ "Saved to your account." if current_user else "Saved in this browser." }}</p>
           <div id="saved-results" class="saved-results"><div class="empty-state"><span>☆</span><strong>Your shortlist starts here</strong><p>Save an issue from Discover and it will appear here.</p></div></div>
         </section>
 
         <section id="profile" class="panel" aria-labelledby="profile-title">
           <div class="section-heading"><div><p class="eyebrow">YOUR DEVELOPER IDENTITY</p><h2 id="profile-title">Contributor profile</h2></div></div>
-          <p class="subtext" id="profile-status">Sign in with GitHub to create a public profile and save your skills and interests.</p>
+          <p class="subtext" id="profile-status">{% if config.GITHUB_CLIENT_ID and config.GITHUB_CLIENT_SECRET %}Sign in with GitHub to create a public profile and save your skills and interests.{% else %}GitHub sign-in is unavailable on this instance. You can search, save issues in this browser and read discussions as a guest.{% endif %}</p>
           <form id="profile-form" class="community-form" hidden>
             <label>Display name<input name="display_name" maxlength="60" placeholder="How should the community know you?"></label>
             <label>Short bio<textarea name="bio" maxlength="280" rows="3" placeholder="What do you enjoy building?"></textarea></label>
@@ -90,6 +98,7 @@
             <label>Interests<input name="interests" maxlength="400" placeholder="Accessibility, education, climate…"></label>
             <button type="submit">Save profile</button>
           </form>
+          <div id="developer-stats"></div>
           <div id="achievement-list" class="achievement-list"></div>
         </section>
 
@@ -102,6 +111,7 @@
             <button type="submit">Start discussion</button>
           </form>
           <p class="subtext" id="discussion-status">Public discussions from the DevMatch community.</p>
+          <section id="review" hidden><h3>Moderation queue</h3><div id="queue"></div></section>
           <div id="discussion-list" class="discussion-list"></div>
         </section>
       </div>
@@ -113,13 +123,26 @@
           <form id="repo-form" class="repo-form"><label class="sr-only" for="repo-name">Repository</label><input id="repo-name" name="name" placeholder="owner/repository" required><button type="submit">Explore →</button></form>
           <div id="repo-result" class="repo-result" aria-live="polite"></div>
         </section>
+        <section class="panel side-panel" id="activity">
+          <p class="eyebrow">COMMUNITY ACTIVITY</p><h2>DevMatch at a glance</h2>
+          <div id="metrics" class="metrics"></div>
+          <div id="inbox"></div>
+        </section>
+        <section class="panel side-panel">
+          <p class="eyebrow">PROJECT DIRECTORY</p><h2>Community picks</h2>
+          <div id="picks"></div>
+          {% if current_user %}
+          <form id="submit-project" class="community-form"><label>Public GitHub project<input required name="repository" placeholder="owner/repository"></label><button>Submit for review</button></form>
+          <p id="submission" role="status"></p>
+          {% endif %}
+        </section>
         <section id="community-preview" class="panel community-card">
           <p class="eyebrow">BUILT IN THE OPEN</p>
           <h2>Good work happens together.</h2>
           <p>DevMatch is being built for developers who want to learn, share knowledge, and help open-source projects thrive.</p>
-          <a href="https://github.com/OmittedBus39123/DevMatch/issues" target="_blank" rel="noreferrer">Help shape the roadmap ↗</a>
+          <a href="https://github.com/OmittedBus39123/DevMatch/issues" target="_blank" rel="noreferrer">Help shape the roadmap</a>
           <div class="community-divider"></div>
-          <div class="community-status"><span class="status-dot"></span><span>Community profiles, discussions, and achievements are on the roadmap.</span></div>
+          <div class="community-status"><span class="status-dot"></span><span>Explore community discussions and share your ideas.</span></div>
         </section>
       </aside>
     </section>
@@ -134,5 +157,6 @@
     </section>
   </main>
   <footer><span>DevMatch</span> · An independent open-source discovery project. GitHub data is provided by the public GitHub API.</footer>
+  <script src="{{ url_for('static', filename='network.js') }}" defer></script>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body></html>

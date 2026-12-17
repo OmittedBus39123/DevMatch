@@ -2,8 +2,15 @@ import hmac
 import secrets
 
 from flask import (
-    Blueprint, current_app, jsonify, make_response, redirect, render_template,
-    request, session, url_for,
+    Blueprint,
+    current_app,
+    jsonify,
+    make_response,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
 )
 
 from .github_api import GitHubAPIError, get_repository, search_issues
@@ -27,7 +34,9 @@ def index():
 def login():
     if session.get("devmatch_user"):
         return redirect(url_for("main.index"))
-    if not current_app.config.get("GITHUB_CLIENT_ID") or not current_app.config.get("GITHUB_CLIENT_SECRET"):
+    if not current_app.config.get("GITHUB_CLIENT_ID") or not current_app.config.get(
+        "GITHUB_CLIENT_SECRET"
+    ):
         return make_response(
             "GitHub sign-in is not configured yet. The site administrator must set "
             "GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET.",
@@ -41,12 +50,14 @@ def login():
 
 @bp.get("/auth/github/callback")
 def github_callback():
-    if not current_app.config.get("GITHUB_CLIENT_ID") or not current_app.config.get("GITHUB_CLIENT_SECRET"):
+    if not current_app.config.get("GITHUB_CLIENT_ID") or not current_app.config.get(
+        "GITHUB_CLIENT_SECRET"
+    ):
         return make_response("GitHub sign-in is not configured.", 503)
     try:
         client = current_app.extensions["oauth"].github
-        client.authorize_access_token()
-        profile = client.get("user").json()
+        token = client.authorize_access_token()
+        profile = client.get("user", token=token).json()
     except Exception:
         current_app.logger.exception("GitHub OAuth sign-in failed")
         return make_response("GitHub sign-in could not be completed. Please try again.", 400)
@@ -111,3 +122,12 @@ def repository():
         return jsonify({"error": str(exc)}), 400
     except GitHubAPIError as exc:
         return jsonify({"error": str(exc)}), 502
+
+
+@bp.get("/robots.txt")
+def robots():
+    return (
+        "User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /auth/\nDisallow: /login\n",
+        200,
+        {"Content-Type": "text/plain"},
+    )

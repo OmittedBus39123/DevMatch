@@ -13,3 +13,11 @@ services:
         value: production
       - key: SECRET_KEY
         generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: devmatch-db
+          property: connectionString
+databases:
+  - name: devmatch-db
+    plan: free
+    ipAllowList: []
