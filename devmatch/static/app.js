@@ -10,7 +10,7 @@ const sortOrder = document.querySelector('#sort-order');
 const STORAGE_KEY = 'devmatch.savedIssues.v1';
 let latestIssues = [];
 let currentPage = 1;
-let currentSearch = { language: '', topic: '' };
+let currentSearch = { language: '', topic: '' };\nlet communitySession = { signedIn: false, csrfToken: '' };
 
 function escapeHTML(value = '') {
   return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
