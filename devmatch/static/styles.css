@@ -118,3 +118,21 @@ footer span{color:#9ce7c4;font-weight:800}
 .signin-link{border:1px solid #365b4d;border-radius:9px;padding:9px 12px;color:#a9e9cb;background:#14251f}
 .signin-link:hover{background:#1b382e;color:#c5f5dd}
 @media(max-width:650px){.account-nav{margin-left:auto;gap:7px}.profile-link{font-size:10px}.logout-button{padding:7px 8px}}
+
+
+.community-form{display:grid;gap:12px;margin:18px 0}
+.community-form[hidden]{display:none}
+.community-form textarea{width:100%;resize:vertical;background:#0a1220;border:1px solid #34445c;border-radius:9px;padding:12px 13px;color:#f4f7fc;font:inherit;font-size:12px;line-height:1.5}
+.community-form textarea:focus{outline:none;border-color:#8ee3bc;box-shadow:0 0 0 3px #8ee3bc1c}
+.community-form button{justify-self:start}
+.achievement-list{margin-top:18px}
+.achievement-list h3{font-size:12px;margin:0 0 10px;color:#e7edf7}
+.achievement-item{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #26354b}
+.achievement-item strong{font-size:11px;color:#dce6f3}
+.achievement-item p{font-size:10px;color:#8494aa;margin:4px 0 0}
+.achievement-item>span{font-size:10px;color:#9de4c3;white-space:nowrap}
+.discussion-list{margin-top:12px}
+.discussion-item{padding:16px 0;border-top:1px solid #26354b}
+.discussion-meta{font-size:9px;color:#8ee3bc}
+.discussion-item h3{font-size:13px;margin:8px 0;color:#edf2fa}
+.discussion-item p{font-size:11px;line-height:1.65;color:#9baac0;white-space:pre-wrap;overflow-wrap:anywhere}
