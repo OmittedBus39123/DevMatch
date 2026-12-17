@@ -270,6 +270,8 @@ def discussions():
     if not _csrf_valid():
         return jsonify({"error": "Your session token is missing or expired."}), 400
     github_id, username = _identity()
+    with _db() as db:
+        _upsert_user(db, _user())
     data = request.get_json(silent=True) or {}
     title = _clean(data.get("title"), 120)
     body = str(data.get("body") or "").strip()[:5000]
