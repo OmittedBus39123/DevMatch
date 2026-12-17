@@ -10,12 +10,14 @@ import secrets
 import sqlite3
 from datetime import datetime, timezone
 from functools import wraps
+from contextlib import contextmanager
 
 from flask import Blueprint, current_app, jsonify, request, session
 
 community_bp = Blueprint("community", __name__, url_prefix="/api/community")
 
 
+@contextmanager
 def _db():
     path = current_app.config.get("DATABASE_PATH") or os.environ.get("DATABASE_PATH", "devmatch.sqlite3")
     if path != ":memory:":
@@ -72,7 +74,10 @@ def _db():
             UNIQUE(discussion_id, reporter_id)
         );
     """)
-    return connection
+    try:
+        yield connection
+    finally:
+        connection.close()
 
 
 def _now():
