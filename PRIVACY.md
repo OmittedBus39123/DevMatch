@@ -1,0 +1,27 @@
+# DevMatch Privacy Notes
+
+This document describes the current development build, not a legal privacy policy.
+
+## Information stored
+
+When a contributor signs in with GitHub, DevMatch receives a public GitHub account identifier, username, avatar URL, and profile URL. The current community API can also store profile fields the contributor chooses to provide (display name, short bio, skills, and interests), saved GitHub issue metadata, followed repository names, discussion posts, and reports they submit.
+
+## How it is used
+
+This information supports account-backed bookmarks, contributor profiles, repository follows, community discussions, basic achievement progress, and aggregate DevMatch activity counts.
+
+## Credentials
+
+GitHub OAuth secrets and the Flask session signing key belong in private environment variables. DevMatch should not ask users to paste secrets into public issues or discussion posts. The OAuth access token is not intentionally stored in the browser session by the current sign-in flow.
+
+## Retention and user controls
+
+The current build does not yet provide self-service account deletion, data export, or a complete retention control panel. These are required before a broad public launch. Operators should protect the database file, restrict access, maintain backups securely, and define a deletion process.
+
+## Deployment warning
+
+SQLite is suitable for local development and a single-instance prototype. If the host uses an ephemeral filesystem, database content can be lost on restart. Production deployment should use a managed database with access controls, backups, and a documented retention policy.
+
+## Contact and changes
+
+This is an early project note and may change as the application evolves. It is not a substitute for a jurisdiction-specific legal review or a complete privacy policy.

@@ -2,38 +2,137 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Find approachable open-source issues and explore GitHub projects with DevMatch.">
-  <title>DevMatch — Find your first open-source contribution</title>
+  <meta name="description" content="Discover open-source projects, find issues that fit your skills, and save your next contribution with DevMatch.">
+  <meta name="theme-color" content="#0a0d16">
+  <title>DevMatch — Find your next contribution</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
-  <header class="topbar"><a class="brand" href="/">Dev<span>Match</span></a><a class="github-link" href="https://github.com" target="_blank" rel="noreferrer">GitHub ↗</a></header>
-  <main>
-    <section class="hero">
-      <p class="eyebrow">YOUR OPEN-SOURCE STARTING POINT</p>
-      <h1>Find an issue.<br><span>Make an impact.</span></h1>
-      <p class="intro">Explore real GitHub issues marked for new contributors. Find a project that matches your interests and take your first step.</p>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="DevMatch home"><span class="brand-mark">D</span> Dev<span>Match</span></a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#discover">Discover</a>
+      <a class="nav-link" href="#saved">Saved issues <span id="saved-nav-count" class="nav-count">0</span></a>
+      <a class="nav-link" href="#community">Community</a>
+    </nav>
+    <div class="account-nav">
+      {% if current_user %}
+        <a class="github-link profile-link" href="{{ current_user.html_url }}" target="_blank" rel="noreferrer">
+          {% if current_user.avatar_url %}<img class="avatar" src="{{ current_user.avatar_url }}" alt="" width="28" height="28">{% endif %}
+          @{{ current_user.login }}
+        </a>
+        <form action="{{ url_for('main.logout') }}" method="post" class="logout-form">
+          <input type="hidden" name="csrf_token" value="{{ logout_csrf }}">
+          <button class="github-link logout-button" type="submit">Sign out</button>
+        </form>
+      {% else %}
+        <a class="github-link signin-link" href="{{ url_for('main.login') }}">Sign in with GitHub ↗</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <aside class="welcome-row">
+      <div>
+        <p class="eyebrow">THE OPEN-SOURCE DEVELOPER NETWORK</p>
+        <h1>Find your next <span>contribution.</span></h1>
+        <p class="intro">Discover projects worth building with. Match issues to your interests, keep track of opportunities, and make your next contribution count.</p>
+      </div>
+      <div class="welcome-chip"><span class="pulse-dot"></span> Live GitHub discovery</div>
+    </aside>
+
+    <section class="stats-grid" aria-label="Your DevMatch overview">
+      <article class="stat-card"><span class="stat-label">Saved opportunities</span><strong id="saved-stat">0</strong><span class="stat-note">Stored in this browser</span></article>
+      <article class="stat-card"><span class="stat-label">Issues on this page</span><strong id="page-stat">—</strong><span class="stat-note">From public GitHub projects</span></article>
+      <article class="stat-card"><span class="stat-label">Discovery mode</span><strong class="stat-word">Smart match</strong><span class="stat-note">Transparent relevance signals</span></article>
     </section>
-    <section class="panel" aria-labelledby="search-title">
-      <div class="section-heading"><div><p class="eyebrow">DISCOVER</p><h2 id="search-title">Find beginner-friendly issues</h2></div><span class="live-pill">Live GitHub data</span></div>
-      <form id="search-form">
-        <label>Programming language<input name="language" placeholder="e.g. Python, JavaScript"></label>
-        <label>Topic or keyword<input name="topic" placeholder="e.g. documentation, games"></label>
-        <button type="submit">Find issues <span>→</span></button>
-      </form>
-      <p class="hint">Searches public GitHub issues labelled “good first issue” or “help wanted.”</p>
-      <div id="status" class="status" role="status" aria-live="polite">Choose a language or topic, then search to get started.</div>
-      <div id="results" class="results" aria-live="polite"></div>
-      <nav id="pagination" class="pagination" aria-label="Issue search pages"></nav>
+
+    <section id="discover" class="workspace-grid">
+      <div class="main-column">
+        <section class="panel" aria-labelledby="search-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">EXPLORE THE ECOSYSTEM</p><h2 id="search-title">Discover opportunities</h2></div>
+            <span class="live-pill"><span class="pulse-dot"></span> Connected to GitHub</span>
+          </div>
+          <form id="search-form" class="search-form">
+            <label>Language or stack<input name="language" placeholder="Python, TypeScript, Rust…"></label>
+            <label>Interests or keywords<input name="topic" placeholder="Accessibility, APIs, climate…"></label>
+            <button type="submit">Find matches <span>→</span></button>
+          </form>
+          <div class="search-tip"><span class="tip-icon">✦</span> Matches are ranked using your search terms, issue titles, descriptions, and labels.</div>
+          <div class="results-toolbar">
+            <div><span class="toolbar-title">Recommended issues</span><span id="result-summary" class="toolbar-subtitle">Start with a language or topic, or browse all issues.</span></div>
+            <label class="sort-label">Sort by
+              <select id="sort-order" name="sort-order"><option value="match">Best match</option><option value="recent">Recently updated</option><option value="comments">Most discussed</option></select>
+            </label>
+          </div>
+          <div id="status" class="status" role="status" aria-live="polite">Choose a language or topic, then search to get started.</div>
+          <div id="results" class="results" aria-live="polite"></div>
+          <nav id="pagination" class="pagination" aria-label="Issue search pages"></nav>
+        </section>
+
+        <section id="saved" class="panel saved-panel" aria-labelledby="saved-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">YOUR SHORTLIST</p><h2 id="saved-title">Saved issues</h2></div>
+            <span id="saved-section-count" class="saved-count">0 saved</span>
+          </div>
+          <p class="subtext">Keep interesting opportunities close. Saved issues stay in this browser for now.</p>
+          <div id="saved-results" class="saved-results"><div class="empty-state"><span>☆</span><strong>Your shortlist starts here</strong><p>Save an issue from Discover and it will appear here.</p></div></div>
+        </section>
+
+        <section id="profile" class="panel" aria-labelledby="profile-title">
+          <div class="section-heading"><div><p class="eyebrow">YOUR DEVELOPER IDENTITY</p><h2 id="profile-title">Contributor profile</h2></div></div>
+          <p class="subtext" id="profile-status">Sign in with GitHub to create a public profile and save your skills and interests.</p>
+          <form id="profile-form" class="community-form" hidden>
+            <label>Display name<input name="display_name" maxlength="60" placeholder="How should the community know you?"></label>
+            <label>Short bio<textarea name="bio" maxlength="280" rows="3" placeholder="What do you enjoy building?"></textarea></label>
+            <label>Skills<input name="skills" maxlength="400" placeholder="Python, React, documentation…"></label>
+            <label>Interests<input name="interests" maxlength="400" placeholder="Accessibility, education, climate…"></label>
+            <button type="submit">Save profile</button>
+          </form>
+          <div id="achievement-list" class="achievement-list"></div>
+        </section>
+
+        <section id="community" class="panel" aria-labelledby="discussions-title">
+          <div class="section-heading"><div><p class="eyebrow">LEARN AND BUILD TOGETHER</p><h2 id="discussions-title">Community discussions</h2></div></div>
+          <form id="discussion-form" class="community-form" hidden>
+            <label>Discussion title<input name="title" maxlength="120" required placeholder="What would you like to discuss?"></label>
+            <label>Topic<select name="topic"><option>General</option><option>Help wanted</option><option>Project ideas</option><option>Show and tell</option></select></label>
+            <label>Your post<textarea name="body" rows="4" maxlength="5000" required placeholder="Share a question, idea, or useful insight…"></textarea></label>
+            <button type="submit">Start discussion</button>
+          </form>
+          <p class="subtext" id="discussion-status">Public discussions from the DevMatch community.</p>
+          <div id="discussion-list" class="discussion-list"></div>
+        </section>
+      </div>
+
+      <aside class="side-column">
+        <section class="panel side-panel" aria-labelledby="repo-title">
+          <p class="eyebrow">PROJECT RESEARCH</p><h2 id="repo-title">Explore a repository</h2>
+          <p class="subtext">Check project activity and details before you decide to contribute.</p>
+          <form id="repo-form" class="repo-form"><label class="sr-only" for="repo-name">Repository</label><input id="repo-name" name="name" placeholder="owner/repository" required><button type="submit">Explore →</button></form>
+          <div id="repo-result" class="repo-result" aria-live="polite"></div>
+        </section>
+        <section id="community-preview" class="panel community-card">
+          <p class="eyebrow">BUILT IN THE OPEN</p>
+          <h2>Good work happens together.</h2>
+          <p>DevMatch is being built for developers who want to learn, share knowledge, and help open-source projects thrive.</p>
+          <a href="https://github.com/OmittedBus39123/DevMatch/issues" target="_blank" rel="noreferrer">Help shape the roadmap ↗</a>
+          <div class="community-divider"></div>
+          <div class="community-status"><span class="status-dot"></span><span>Community profiles, discussions, and achievements are on the roadmap.</span></div>
+        </section>
+      </aside>
     </section>
-    <section class="panel repo-panel">
-      <p class="eyebrow">GET TO KNOW A PROJECT</p><h2>Explore a repository</h2>
-      <p class="subtext">Enter a public GitHub repository to see its key details before you contribute.</p>
-      <form id="repo-form" class="repo-form"><label class="sr-only" for="repo-name">Repository</label><input id="repo-name" name="name" placeholder="owner/repository" required><button type="submit">Explore →</button></form>
-      <div id="repo-result" class="repo-result" aria-live="polite"></div>
+
+    <section class="how-panel">
+      <div><p class="eyebrow">FROM DISCOVERY TO CONTRIBUTION</p><h2>A clearer path into open source.</h2></div>
+      <div class="steps">
+        <article><b>01</b><h3>Find your fit</h3><p>Search by the languages and topics you care about.</p></article>
+        <article><b>02</b><h3>Understand the work</h3><p>Review labels, discussion, and project context before jumping in.</p></article>
+        <article><b>03</b><h3>Make it count</h3><p>Save promising issues and follow each project's contribution guide.</p></article>
+      </div>
     </section>
-    <section class="how"><p class="eyebrow">HOW IT WORKS</p><div class="steps"><article><b>01</b><h3>Search</h3><p>Filter issues by language or topic.</p></article><article><b>02</b><h3>Explore</h3><p>Read the issue and learn about its project.</p></article><article><b>03</b><h3>Contribute</h3><p>Follow the project's guidelines and join the community.</p></article></div></section>
   </main>
-  <footer>DevMatch is an independent learning project and is not affiliated with GitHub. Data is provided by the GitHub API.</footer>
+  <footer><span>DevMatch</span> · An independent open-source discovery project. GitHub data is provided by the public GitHub API.</footer>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body></html>

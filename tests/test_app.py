@@ -15,6 +15,29 @@ class DevMatchTests(unittest.TestCase):
         self.assertIn(b"DevMatch", response.data)
         self.assertIn(b"pagination", response.data)
 
+    def test_github_login_explains_missing_oauth_configuration(self):
+        response = self.client.get("/login")
+        self.assertEqual(response.status_code, 503)
+        self.assertIn(b"GITHUB_CLIENT_ID", response.data)
+
+    def test_logout_rejects_missing_csrf_token(self):
+        response = self.client.post("/logout", data={})
+        self.assertEqual(response.status_code, 400)
+
+    def test_logout_clears_signed_in_profile(self):
+        with self.client.session_transaction() as session:
+            session["_logout_csrf"] = "test-token"
+            session["devmatch_user"] = {"id": 123, "login": "sample"}
+        response = self.client.post("/logout", data={"csrf_token": "test-token"})
+        self.assertEqual(response.status_code, 302)
+        with self.client.session_transaction() as session:
+            self.assertNotIn("devmatch_user", session)
+
+    def test_health_endpoint(self):
+        response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json(), {"status": "ok"})
+
     @patch("devmatch.routes.search_issues")
     def test_issue_search_returns_paginated_json(self, search_mock):
         search_mock.return_value = {
