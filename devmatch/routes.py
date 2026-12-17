@@ -9,6 +9,12 @@ def index():
     return render_template("index.html")
 
 
+@bp.get("/health")
+def health():
+    """Lightweight health check for deployment platforms."""
+    return jsonify({"status": "ok"})
+
+
 @bp.get("/api/issues")
 def issues():
     try:
